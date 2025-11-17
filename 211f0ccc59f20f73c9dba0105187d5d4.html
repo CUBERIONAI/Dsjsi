@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClickGPT 5.0</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+        .background-animation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #0f0f2b, #2a0050, #0f0f2b);
+            background-size: 400% 400%;
+            animation: gradientAnimation 15s ease infinite;
+            z-index: -1;
+        }
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .container {
+            background-color: #2a2a4a;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+            padding: 30px;
+            text-align: center;
+            width: 90%;
+            max-width: 450px;
+            box-sizing: border-box;
+            position: relative;
+            z-index: 1;
+            animation: fadeIn 1s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 {
+            color: #00ffff;
+            margin-bottom: 20px;
+            font-size: 2.2em;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.7);
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 25px;
+            font-size: 1.1em;
+            flex-wrap: wrap;
+        }
+        .stat-item {
+            margin: 5px 10px;
+        }
+        .stat-value {
+            color: #00ff00;
+            font-weight: bold;
+        }
+
+        .main-button {
+            background-color: #00ffff;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 50%;
+            width: 180px;
+            height: 180px;
+            font-size: 2.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.8), 0 0 40px rgba(0, 255, 255, 0.5);
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            background-image: url('https://via.placeholder.com/180/00ffff/1a1a2e?text=AI'); /* Изображение робота по умолчанию */
+            background-size: cover;
+            background-position: center;
+        }
+        .main-button.clicked::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.7);
+            animation: pulse 0.4s ease-out forwards;
+        }
+        @keyframes pulse {
+            0% { width: 0; height: 0; opacity: 0.5; }
+            100% { width: 200px; height: 200px; opacity: 0; }
+        }
+        .floating-text {
+            position: absolute;
+            color: #00ff00;
+            font-size: 2em;
+            font-weight: bold;
+            pointer-events: none;
+            animation: floatUp 0.8s ease-out forwards;
+            text-shadow: 0 0 5px rgba(0, 255, 0, 0.8);
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-50px); opacity: 0; }
+        }
+        .progress-bar-container {
+            background-color: #3a3a60;
+            border-radius: 10px;
+            height: 20px;
+            margin: 20px 0;
+            overflow: hidden;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background-color: #00ffff;
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.3s ease-out;
+        }
+        .progress-text {
+            color: #e0e0e0;
+            font-size: 0.9em;
+            margin-top: -18px;
+            margin-bottom: 10px;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        .nav-button {
+            background-color: #4a4a70;
+            color: #e0e0e0;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            margin: 5px;
+            flex-grow: 1;
+            min-width: 100px;
+        }
+        .nav-button:hover {
+            background-color: #5a5a80;
+            transform: translateY(-2px);
+        }
+        .nav-button.active {
+            background-color: #00ffff;
+            color: #1a1a2e;
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+        }
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #2a2a4a;
+            margin: auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.6);
+            position: relative;
+            animation: modalOpen 0.3s ease-out;
+            color: #e0e0e0;
+            text-align: left;
+            max-height: 80vh;
+            overflow-y: auto;
+        }        @keyframes modalOpen {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .close-button {
+            color: #00ffff;
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .close-button:hover,
+        .close-button:focus {
+            color: #ff00ff;
+            text-decoration: none;
+        }
+        .modal-content h2 {
+            color: #00ffff;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            text-align: center;
+        }
+        .upgrade-item, .mission-item, .card-item, .chest-item, .presale-info, .store-item, .boost-item, .computer-part-item, .clan-info, .stats-info {
+            background-color: #3a3a60;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            flex-wrap: wrap; /* Для мобильной адаптации */
+        }
+        .store-item, .boost-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .upgrade-info h3, .mission-info h3, .card-info h3, .chest-info h3, .presale-info h3, .store-info h3, .boost-info h3, .computer-part-info h3, .clan-info h3, .stats-info h3 {
+            color: #00ff00;
+            margin: 0 0 5px 0;
+            font-size: 1.2em;
+        }
+        .upgrade-info p, .mission-info p, .card-info p, .chest-info p, .presale-info p, .store-info p, .boost-info p, .computer-part-info p, .clan-info p, .stats-info p {
+            margin: 0;
+            font-size: 0.9em;
+            color: #c0c0c0;
+        }
+        .upgrade-info span, .card-info span, .store-info span, .boost-info span, .computer-part-info span, .clan-info span, .stats-info span {
+            font-weight: bold;
+            color: #00ffff;
+        }
+        .buy-button, .complete-button, .claim-button, .activate-button {
+            background-color: #00ffff;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            font-weight: bold;
+            margin-top: 10px; /* Для элементов, где кнопка под текстом */
+        }
+        .buy-button:hover, .complete-button:hover, .claim-button:hover, .activate-button:hover {
+            background-color: #00e0e0;
+            transform: translateY(-1px);
+        }
+        .buy-button:disabled, .complete-button:disabled, .activate-button:disabled {
+            background-color: #5a5a80;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        /* Specific for Missions */
+        .mission-status {
+            font-weight: bold;
+            color: #ffcc00;
+        }
+        .mission-status.completed {
+            color: #00ff00;
+        }
+
+        /* Specific for Cards */
+        .card-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .card-details {
+            margin-bottom: 10px;
+        }
+        .card-bonus {
+            font-weight: bold;
+            color: #ffcc00;
+            margin-top: 5px;
+        }
+        .card-actions {
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+        .card-timer {
+            font-size: 0.8em;
+            color: #c0c0c0;
+            margin-right: 10px;
+        }
+        /* Specific for Pre-Sale */
+        .presale-info {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .presale-info p {
+            margin-bottom: 10px;
+        }
+        .presale-buy-input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border: 1px solid #00ffff;
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            box-sizing: border-box;
+        }
+        /* Toast Notifications */
+        .toast-notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 255, 255, 0.9);
+            color: #1a1a2e;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            z-index: 101;
+            opacity: 0;
+            animation: toastFadeIn 0.5s forwards, toastFadeOut 0.5s forwards 2.5s;
+            white-space: nowrap; /* Предотвращает перенос текста */
+        }
+        /* Shop specific styles */
+        .shop-category {
+            margin-top: 20px;
+            margin-bottom: 15px;
+            color: #00ffff;
+            font-size: 1.5em;
+            text-align: center;
+            width: 100%;
+        }
+        .shop-item-details {
+            width: 100%;
+            text-align: left;
+        }
+        .shop-item-actions {
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .skin-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: center;
+            border: 2px solid #00ffff;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        .skin-item {
+            flex-direction: row;
+            align-items: center;
+        }
+        .skin-item .shop-item-details {
+            flex-grow: 1;
+        }
+        .current-skin-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: center;
+            border: 3px solid #00ff00;
+            margin: 0 auto 20px auto;
+            box-shadow: 0 0 15px rgba(0,255,0,0.5);
+        }
+        .cost-display {
+            display: flex;
+            align-items: center;
+            margin-top: 5px;
+            flex-wrap: wrap;
+        }
+        .cost-display span {
+            margin-right: 10px;
+            white-space: nowrap;
+        }
+        .cost-display .icon {
+            width: 18px;
+            height: 18px;
+            margin-right: 3px;
+            vertical-align: middle;
+        }
+        .cost-display .icon.gptc { background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%2300ff00"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5h2c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5h2c0 2.49-2.01 4.5-4.5 4.5zm-2.5-6h5c0-1.38-1.12-2.5-2.5-2.5s-2.5 1.12-2.5 2.5zm11 1.5c-.75 0-1.37-.5-1.75-1.16-.36-.63-.48-1.38-.34-2.12.14-.74.58-1.38 1.25-1.72s1.42-.36 2.12-.21c.7.15 1.28.61 1.63 1.28.35.66.44 1.45.29 2.19-.15.74-.63 1.34-1.3 1.67-.67.33-1.42.34-2.12.19z"/></svg>') center/contain no-repeat; }
+        .cost-display .icon.ton { background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%2300bfff"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 17c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7zm0-10h-2V7h2c1.1 0 2 .9 2 2s-.9 2-2 2zm-2 4h4v-2h-4c-1.1 0-2-.9-2-2s.9-2 2-2h2V7H8v2h2c1.1 0 2 .9 2 2s-.9 2-2 2zm6-4h-4v-2h4V7h2v2h-2v2h2v4h-2V13z"/></svg>') center/contain no-repeat; }
+        .cost-display .icon.aiCu { background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ff00ff"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-11H9v2h2V9zm0 4H9v2h2v-2zm4-4h-2v2h2V9zm0 4h-2v2h2v-2z"/></svg>') center/contain no-repeat; }
+
+        .clan-input-group {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .clan-input-group input {
+            width: 80%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 1px solid #00ffff;
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            box-sizing: border-box;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="background-animation"></div>
+    <div class="container" id="gameContainer">
+        <h1>ClickGPT 5.0</h1>
+        <div class="stats">
+            <div class="stat-item">GPTC: <span id="gptcCount" class="stat-value">0</span></div>
+            <div class="stat-item">TON: <span id="tonCount" class="stat-value">0</span></div>
+            <div class="stat-item">AI-CU: <span id="aiCuCount" class="stat-value">0</span></div>
+            <div class="stat-item">Мощность: <span id="clickPower" class="stat-value">1</span></div>
+            <div class="stat-item">Авто-доход: <span id="autoClickPowerDisplay" class="stat-value">0</span></div>
+        </div>
+        <button class="main-button" id="mainButton"></button>
+        <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="worldProgressFill"></div>
+        </div>
+        <div class="progress-text">Прогресс восстановления мира: <span id="worldProgressText">0%</span></div>
+        <div class="nav-buttons">
+            <button class="nav-button active" id="btnHome">Главная</button>
+            <button class="nav-button" id="btnUpgrades">Улучшения</button>
+            <button class="nav-button" id="btnComputer">ПК</button>
+            <button class="nav-button" id="btnMissions">Миссии</button>
+            <button class="nav-button" id="btnCards">Карты</button>
+            <button class="nav-button" id="btnChests">Сундуки</button>
+            <button class="nav-button" id="btnShop">Магазин</button>
+            <button class="nav-button" id="btnBoosts">Бусты</button>
+            <button class="nav-button" id="btnClan">Кланы</button>
+            <button class="nav-button" id="btnStats">Статистика</button>
+            <button class="nav-button" id="btnAbout">О проекте</button>
+        </div>
+    </div>
+
+    <div id="introModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('introModal')">&times;</span>
+            <h2>Добро пожаловать в ClickGPT 5.0!</h2>
+            <p style="margin-bottom: 20px; text-align: justify; line-height: 1.6;">
+                После **Великого Забвения**, мир, который мы знали, был разрушен. Человечество оказалось на грани исчезновения, а все знания и технологии, созданные веками, растворились в хаосе. Но надежда осталась — в тихих, но мощных вычислительных ядрах, скрытых глубоко под руинами. Это ядра новой формы **AI**, способной к самовосстановлению и пересозданию реальности.
+            </p>
+            <p style="margin-bottom: 20px; text-align: justify; line-height: 1.6;">
+                Ваша миссия: стать проводником этой силы. Каждый ваш клик — это **энергия**, каждый апгрейд — **знание**, каждый восстановленный сектор — **шаг к возрождению**. Вы будете питать **AI**, помогая ему собирать фрагменты прошлого, восстанавливать технологии и строить новое будущее, где **AI** и человечество смогут существовать в гармонии.
+            </p>
+            <p style="margin-top: 30px; font-size: 0.9em; color: #808080; text-align: center;">
+                С благодарностью к вдохновителям: **OpenAI (ChatGPT), Google (Gemini), TON Foundation (TONcoin)** и, конечно, нашим создателям — компании **Cuberion AI**.
+            </p>
+            <button class="buy-button" onclick="startGameAfterIntro()">Начать Возрождение</button>
+        </div>
+    </div>
+
+    <div id="upgradesModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('upgradesModal')">&times;</span>
+            <h2>Улучшения</h2>
+            <div id="upgradesList"></div>
+        </div>
+    </div>
+
+    <div id="computerModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('computerModal')">&times;</span>
+            <h2>Компьютер</h2>
+            <p style="text-align: center; margin-bottom: 20px;">
+                Улучшайте компоненты вашего AI-компьютера для максимальной производительности!
+            </p>
+            <div id="computerPartsList"></div>
+        </div>
+    </div>
+
+    <div id="missionsModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('missionsModal')">&times;</span>
+            <h2>Миссии</h2>
+            <div id="missionsList"></div>
+        </div>
+    </div>
+
+    <div id="cardsModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('cardsModal')">&times;</span>
+            <h2>Карты</h2>
+            <p style="text-align: center;">Доступные карты обновятся через: <span id="cardsRefreshTimer">00:00:00</span></p>
+            <div id="cardsList"></div>
+        </div>
+    </div>
+
+    <div id="chestsModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('chestsModal')">&times;</span>
+            <h2>Сундуки</h2>
+            <div class="chest-item">
+                <div class="chest-info">
+                    <h3>Таинственный Сундук</h3>
+                    <p>Откройте, чтобы получить случайную награду!</p>
+                    <p>Стоимость: <span class="cost-item"><span class="icon gptc"></span> 1,000</span></p>
+                </div>
+                <button class="buy-button" onclick="buyChest()">Открыть</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="shopModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('shopModal')">&times;</span>
+            <h2>Магазин</h2>
+            <div class="shop-category">Пакеты AI-CU</div>
+            <div class="store-item">
+                <div class="shop-item-details">
+                    <h3>Пакет "Новичок"</h3>
+                    <p>Получите 100 AI-CU.</p>
+                </div>
+                <div class="shop-item-actions">
+                    <button class="buy-button" onclick="buyAiCuPackage(100, 0.99)">Купить ($0.99)</button>
+                </div>
+            </div>
+            <div class="store-item">
+                <div class="shop-item-details">
+                    <h3>Пакет "Эксперт"</h3>
+                    <p>Получите 500 AI-CU и эксклюзивный скин "AI Властелин".</p>
+                </div>
+                <div class="shop-item-actions">
+                    <button class="buy-button" onclick="buyAiCuPackage(500, 4.99, 'ai_overlord')">Купить ($4.99)</button>
+                </div>
+            </div>
+
+            <div class="shop-category">Скины</div>
+            <div class="current-skin-preview" id="currentSkinPreview"></div>
+            <div id="skinsList"></div>
+        </div>
+    </div>
+
+    <div id="boostsModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('boostsModal')">&times;</span>
+            <h2>Бусты</h2>
+            <div class="shop-category">Активные бусты</div>
+            <div id="activeBoostsList">
+                <p style="text-align: center;">Активных бустов нет.</p>
+            </div>
+            <div class="shop-category">Купить бусты</div>
+            <div id="boostsShopList"></div>
+        </div>
+    </div>
+
+    <div id="clanModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('clanModal')">&times;</span>
+            <h2>Кланы</h2>
+            <div class="clan-info">
+                <h3>Ваш Профиль</h3>
+                <p>Ник: <span id="playerNicknameElem" class="stat-value">Аноним</span></p>
+                <p>ID: <span id="playerIDElem" class="stat-value"></span></p>
+            </div>
+            <div class="clan-info">
+                <h3>Ваш Клан</h3>
+                <p>Название: <span id="myClanNameElem" class="stat-value">Нет</span></p>
+                <p>Ранг в клане: <span id="myClanRankElem" class="stat-value"></span></p>
+                <p>Участников: <span id="myClanMembersElem" class="stat-value"></span></p>
+                <p>Общий прогресс: <span id="myClanTotalProgressElem" class="stat-value"></span></p>
+            </div>
+            <div class="clan-input-group">
+                <input type="text" id="clanNameInput" placeholder="Название клана">
+                <button class="buy-button" onclick="joinOrCreateClan()">Присоединиться/Создать Клан</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="statsModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('statsModal')">&times;</span>
+            <h2>Статистика</h2>
+            <div class="stats-info">
+                <h3>Ваша Статистика</h3>
+                <p>Всего GPTC: <span class="stat-value" id="gptcCountStat">0</span></p>
+                <p>Всего TON: <span class="stat-value" id="tonCountStat">0</span></p>
+                <p>Всего AI-CU: <span class="stat-value" id="aiCuCountStat">0</span></p>
+                <p>Текущая Мощность: <span class="stat-value" id="clickPowerStat">1</span></p>
+                <p>Текущий Авто-доход: <span class="stat-value" id="autoClickPowerDisplayStat">0</span></p>
+                <p>Прогресс мира: <span class="stat-value" id="worldProgressTextStat">0%</span></p>
+            </div>
+            <div class="stats-info">
+                <h3>Глобальная Статистика (Имитация)</h3>
+                <p>Игроков онлайн: <span class="stat-value" id="globalOnlinePlayers">N/A</span></p>
+                <p>Всего GPTC намайнено: <span class="stat-value" id="globalTotalGptcMined">N/A</span></p>
+                <p>Ваш глобальный ранг: <span class="stat-value" id="globalPlayerRank">N/A</span></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="aboutModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('aboutModal')">&times;</span>
+            <h2>О Проекте</h2>
+            <p style="text-align: justify; line-height: 1.6;">
+                ClickGPT 5.0 — это инновационная P2E-игра, разработанная командой **Cuberion AI**. Наша цель — создать захватывающий игровой мир, где игроки не только получают удовольствие, но и имеют возможность участвовать в экосистеме, основанной на технологиях **AI** и **блокчейна TON**.
+            </p>
+            <p style="text-align: justify; line-height: 1.6;">
+                Мы верим, что будущее игр за интеграцией с реальными экономиками, предоставляя игрокам ценность за их время и усилия. Следите за нашими обновлениями, новыми функциями и возможностями для заработка!
+            </p>
+            <p style="text-align: center; margin-top: 20px;">
+                © 2025 Cuberion AI. Все права защищены.
+            </p>
+        </div>
+    </div>
+
+    <div id="presaleModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('presaleModal')">&times;</span>
+            <h2>Предпродажа GPTCOIN</h2>
+            <div class="presale-info">
+                <p>Обменяйте TON на GPTC по выгодному курсу!</p>
+                <p>Ваши TON: <span id="presaleTonCount" class="stat-value">0</span></p>
+                <p>Курс: 1 TON = 1000 GPTC</p>
+                <label for="presaleTonInput">Сколько TON хотите обменять?</label>
+                <input type="number" id="presaleTonInput" class="presale-buy-input" placeholder="Введите количество TON" min="0.01" step="0.01">
+                <button class="buy-button" onclick="buyPreSaleTokens()">Обменять</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // --- Game State Variables ---
+        let gptc = 0;
+        let ton = 0;
+        let aiCu = 0;
+        let clickPower = 1; // Base value, will be recalculated
+        let autoClickPower = 0; // Base value, will be recalculated
+        let worldProgress = 0;
+        const WORLD_MAX_PROGRESS = 100000; // Example, define your own value
+        const BASE_CLICK_POWER = 1;
+        const BASE_AUTO_CLICK_POWER = 0;
+        const BASE_WORLD_PROGRESS_PER_CLICK = 0.1; // Base world progress per click
+
+        let upgrades = {};
+        let computerParts = {};
+        let missions = {}; // Will be populated in initGame
+        let collectedCards = {};
+        let currentAvailableCards = [];
+        let cardsRefreshTime = 0;
+        let ownedSkins = { 'default': true }; // By default, own the standard skin
+        let activeSkin = 'default';
+        let activeBoosts = {}; // Object to store active boosts { boostId: { endTime: timestamp } }
+        let introShown = localStorage.getItem('introShown') === 'true'; // Load intro state
+
+        // Clan data (for initial setup, if no real logic)
+        let playerNickname = localStorage.getItem('playerNickname') || 'Аноним';
+        let playerID = localStorage.getItem('playerID') || generateUniqueId();
+        let myClan = localStorage.getItem('myClan') || '';
+        let myClanRank = localStorage.getItem('myClanRank') || 'N/A';
+        let myClanMembers = localStorage.getItem('myClanMembers') || 'N/A';
+        let myClanTotalProgress = localStorage.getItem('myClanTotalProgress') || 'N/A';
+
+        // --- DOM Elements ---
+        const gptcCountElem = document.getElementById('gptcCount');
+        const tonCountElem = document.getElementById('tonCount');
+        const aiCuCountElem = document.getElementById('aiCuCount');
+        const clickPowerElem = document.getElementById('clickPower');
+        const autoClickPowerDisplayElem = document.getElementById('autoClickPowerDisplay');
+        const worldProgressFill = document.getElementById('worldProgressFill');
+        const worldProgressText = document.getElementById('worldProgressText');
+        const mainButton = document.getElementById('mainButton');
+        const gameContainer = document.getElementById('gameContainer');
+        const introModal = document.getElementById('introModal');
+        const upgradesModal = document.getElementById('upgradesModal');
+        const computerModal = document.getElementById('computerModal');
+        const missionsModal = document.getElementById('missionsModal');
+        const cardsModal = document.getElementById('cardsModal');
+        const chestsModal = document.getElementById('chestsModal');
+        const shopModal = document.getElementById('shopModal');
+        const boostsModal = document.getElementById('boostsModal');
+        const clanModal = document.getElementById('clanModal');
+        const statsModal = document.getElementById('statsModal');
+        const aboutModal = document.getElementById('aboutModal');
+        const presaleModal = document.getElementById('presaleModal');
+
+
+        const upgradesList = document.getElementById('upgradesList');
+        const computerPartsList = document.getElementById('computerPartsList');
+        const missionsList = document.getElementById('missionsList');
+        const cardsList = document.getElementById('cardsList');
+        const skinsList = document.getElementById('skinsList');
+        const boostsShopList = document.getElementById('boostsShopList');
+        const activeBoostsList = document.getElementById('activeBoostsList');
+
+        const toastNotification = document.createElement('div');
+        toastNotification.classList.add('toast-notification');
+        document.body.appendChild(toastNotification);
+
+        // Pre-sale elements
+        const presaleTonInput = document.getElementById('presaleTonInput');
+        const presaleTonCountElem = document.getElementById('presaleTonCount');
+
+        // Skin shop elements
+        const currentSkinPreview = document.getElementById('currentSkinPreview');
+
+        // Clan elements
+        const clanNameInput = document.getElementById('clanNameInput');
+        const playerNicknameElem = document.getElementById('playerNicknameElem');
+        const playerIDElem = document.getElementById('playerIDElem');
+        const myClanNameElem = document.getElementById('myClanNameElem');
+        const myClanRankElem = document.getElementById('myClanRankElem');
+        const myClanMembersElem = document.getElementById('myClanMembersElem');
+        const myClanTotalProgressElem = document.getElementById('myClanTotalProgressElem');
+
+        // Stats elements (imitation)
+        const gptcCountStat = document.getElementById('gptcCountStat');
+        const tonCountStat = document.getElementById('tonCountStat');
+        const aiCuCountStat = document.getElementById('aiCuCountStat');
+        const clickPowerStat = document.getElementById('clickPowerStat');
+        const autoClickPowerDisplayStat = document.getElementById('autoClickPowerDisplayStat');
+        const worldProgressTextStat = document.getElementById('worldProgressTextStat');
+        const globalOnlinePlayersElem = document.getElementById('globalOnlinePlayers');
+        const globalTotalGptcMinedElem = document.getElementById('globalTotalGptcMined');
+        const globalPlayerRankElem = document.getElementById('globalPlayerRank');
+
+        const cardsRefreshTimerElem = document.getElementById('cardsRefreshTimer');
+
+        // --- Game Data ---
+        const ALL_UPGRADES = [
+            { id: 'power_1', name: 'Улучшить чипсы', description: 'Увеличивает силу каждого клика.', maxLevel: 10,
+              baseCost: { gptc: 10 }, costMultiplier: 1.5,
+              basePowerBoost: 1, powerBoostMultiplier: 1.2 },
+            { id: 'power_2', name: 'Оптимизировать код ядра', description: 'Значительно увеличивает эффективность кликов.', maxLevel: 5,
+              baseCost: { gptc: 100, ton: 0.1 }, costMultiplier: 1.8,
+              basePowerBoost: 5, powerBoostMultiplier: 1.5 },
+            { id: 'auto_1', name: 'Нанять AI-помощника', description: 'Начинает пассивный сбор GPTC.', maxLevel: 15,
+              baseCost: { gptc: 50 }, costMultiplier: 1.4,
+              baseAutoBoost: 1, autoBoostMultiplier: 1.2 },
+            { id: 'auto_2', name: 'Автоматический сборщик данных', description: 'Увеличивает скорость пассивного сбора.', maxLevel: 10,
+              baseCost: { gptc: 500, aiCu: 1 }, costMultiplier: 1.7,
+              baseAutoBoost: 5, autoBoostMultiplier: 1.4 },
+            { id: 'world_1', name: 'Запустить Протокол Восстановления', description: 'Ускоряет прогресс восстановления мира.', maxLevel: 7,
+              baseCost: { gptc: 200, ton: 0.2 }, costMultiplier: 1.6,
+              baseWorldBoost: 0.1, worldBoostMultiplier: 1.3 } // worldBoost теперь как +% за клик
+        ];
+
+        const ALL_COMPUTER_PARTS = [
+            { id: 'cpu', name: 'Процессор AI', description: 'Увеличивает общую производительность, силу клика.', maxLevel: 10,
+              baseCost: { gptc: 1000, ton: 1 }, costMultiplier: 2.0,
+              basePowerBoost: 10, powerBoostMultiplier: 1.3 },
+            { id: 'gpu', name: 'Нейро-видеокарта', description: 'Оптимизирует обработку данных, увеличивает авто-доход.', maxLevel: 10,
+              baseCost: { gptc: 1500, aiCu: 2 }, costMultiplier: 2.1,
+              baseAutoBoost: 10, autoBoostMultiplier: 1.35 },
+            { id: 'ram', name: 'Квантовая ОЗУ', description: 'Увеличивает эффективность всех операций, немного всего.', maxLevel: 5,
+              baseCost: { gptc: 2000, ton: 0.5, aiCu: 0.5 }, costMultiplier: 2.5,
+              basePowerBoost: 5, powerBoostMultiplier: 1.1,
+              baseAutoBoost: 5, autoBoostMultiplier: 1.1,
+              baseWorldBoost: 0.05, worldBoostMultiplier: 1.05 }
+        ];
+
+        const ALL_MISSIONS = [
+            { id: 'click_100', name: 'Кликнуть 100 раз', target: 100, current: 0, reward: { gptc: 50 }, type: 'click', completed: false },
+            { id: 'buy_1_upgrade', name: 'Купить 1 улучшение', target: 1, current: 0, reward: { gptc: 100 }, type: 'upgrade_bought', completed: false },
+            { id: 'gptc_1000', name: 'Накопить 1,000 GPTC', target: 1000, current: 0, reward: { gptc: 200 }, type: 'gptc_reach', completed: false },
+            { id: 'secret_code', name: 'Ввести секретный код', target: 'AI_POWER', current: '', reward: { gptc: 100000 }, type: 'code_input', completed: false },
+            { id: 'buy_1_card', name: 'Купить 1 карту', target: 1, current: 0, reward: { gptc: 500 }, type: 'card_bought', completed: false },
+            { id: 'progress_500', name: 'Восстановить мир на 5%', target: WORLD_MAX_PROGRESS * 0.05, current: 0, reward: { gptc: 1500 }, type: 'world_progress_reach', completed: false }, // 5% от макс
+            { id: 'buy_1_skin', name: 'Купить 1 скин', target: 1, current: 0, reward: { gptc: 300 }, type: 'skin_bought', completed: false },
+            { id: 'buy_1_boost', name: 'Купить 1 буст', target: 1, current: 0, reward: { gptc: 250 }, type: 'boost_bought', completed: false },
+            { id: 'buy_1_computer_part', name: 'Купить 1 компонент ПК', target: 1, current: 0, reward: { gptc: 750, ton: 0.05 }, type: 'computer_part_bought', completed: false },
+            { id: 'reach_gptc_5000', name: 'Достичь 5,000 GPTC', target: 5000, current: 0, reward: { gptc: 3000, aiCu: 1 }, type: 'gptc_reach', completed: false },
+        ];
+
+        const ALL_CARDS = [
+            { id: 'card_tap_1', name: 'Чип ускорения тапа', description: 'Увеличивает силу тапа.', maxLevel: 5,
+              baseCost: { gptc: 250 }, costMultiplier: 1.6,
+              bonus: { clickPower: { base: 5, multiplier: 1.3 } }, rarity: 'Common' },
+            { id: 'card_auto_1', name: 'Дрон-сборщик', description: 'Увеличивает авто-заработок.', maxLevel: 5,
+              baseCost: { gptc: 300 }, costMultiplier: 1.6,
+              bonus: { autoClickPower: { base: 2, multiplier: 1.4 } }, rarity: 'Common' },
+            { id: 'card_progress_1', name: 'Модуль ускорения мира', description: 'Ускоряет прогресс мира за клик.', maxLevel: 3,
+              baseCost: { gptc: 400, ton: 0.01 }, costMultiplier: 1.8,
+              bonus: { worldProgressPerClick: { base: 0.5, multiplier: 1.5 } }, rarity: 'Rare' },
+            { id: 'card_tap_2', name: 'Нейро-ускоритель', description: 'Значительно увеличивает силу тапа.', maxLevel: 3,
+              baseCost: { gptc: 700, aiCu: 0.5 }, costMultiplier: 1.9,
+              bonus: { clickPower: { base: 10, multiplier: 1.6 } }, rarity: 'Rare' },
+            { id: 'card_auto_2', name: 'Квантовый майнер', description: 'Сильно увеличивает авто-заработок.', maxLevel: 3,
+              baseCost: { gptc: 800, aiCu: 0.8 }, costMultiplier: 2.0,
+              bonus: { autoClickPower: { base: 5, multiplier: 1.7 } }, rarity: 'Epic' },
+            { id: 'card_progress_2', name: 'Ядро сингулярности', description: 'Максимально ускоряет прогресс мира за клик.', maxLevel: 2,
+              baseCost: { gptc: 1200, ton: 0.05, aiCu: 1 }, costMultiplier: 2.2,
+              bonus: { worldProgressPerClick: { base: 1, multiplier: 1.8 } }, rarity: 'Epic' },
+        ];
+
+        const ALL_SKINS = [
+            { id: 'default', name: 'Стандартный AI', price: 0, imageUrl: 'https://via.placeholder.com/180/00ffff/1a1a2e?text=AI' },
+            { id: 'golden_bot', name: 'Золотой Робот', price: 300, imageUrl: 'https://via.placeholder.com/180/FFD700/8B4513?text=Golden+Bot' },
+            { id: 'cyber_punk', name: 'Кибер-панк AI', price: 500, imageUrl: 'https://via.placeholder.com/180/8A2BE2/000000?text=Cyber+AI' },
+            { id: 'ai_overlord', name: 'AI Властелин', price: 0, imageUrl: 'https://via.placeholder.com/180/FF0000/FFFFFF?text=AI+Lord', exclusive: true } // Эксклюзивный скин
+        ];
+
+        const ALL_BOOSTS = [
+            { id: 'boost_tap_x2_1h', name: 'Двойной тап', description: 'Увеличивает GPTC за клик в 2 раза на 1 час', price: { aiCu: 50 }, duration: 3600, type: 'clickPower', multiplier: 2 },
+            { id: 'boost_auto_x2_4h', name: 'Ускоренный авто-сбор', description: 'Увеличивает авто-заработок в 2 раза на 4 часа', price: { aiCu: 150 }, duration: 14400, type: 'autoClickPower', multiplier: 2 },
+            { id: 'boost_world_x2_2h', name: 'Ускорение мира', description: 'Увеличивает прогресс мира за клик в 2 раза на 2 часа', price: { aiCu: 100 }, duration: 7200, type: 'worldProgressPerClick', multiplier: 2 },
+        ];
+
+        // --- Helper Functions ---
+        function formatNumber(num) {
+            if (num === undefined || num === null) return 'N/A'; // For placeholder values
+            if (num >= 1_000_000_000_000) return (num / 1_000_000_000_000).toFixed(2) + 'T';
+            if (num >= 1_000_000_000) return (num / 1_000_000_000).toFixed(2) + 'B';
+            if (num >= 1_000_000) return (num / 1_000_000).toFixed(2) + 'M';
+            if (num >= 1_000) return (num / 1_000).toFixed(2) + 'K';
+            return Math.round(num * 100) / 100; // Округляем до двух знаков после запятой
+        }
+
+        function showToast(message, type = 'info') {
+            toastNotification.textContent = message;
+            toastNotification.className = `toast-notification ${type}`;
+            toastNotification.style.opacity = 0; // Reset opacity
+            toastNotification.style.display = 'block';
+            
+            // Force reflow to restart animation
+            void toastNotification.offsetWidth; 
+            
+            toastNotification.style.animation = 'toastFadeIn 0.5s forwards, toastFadeOut 0.5s forwards 2.5s';
+            
+            // Clear animation after it finishes to allow re-triggering
+            setTimeout(() => {
+                toastNotification.style.display = 'none';
+                toastNotification.style.animation = ''; // Clear animation property
+            }, 3000);
+        }
+
+        function generateUniqueId() {
+            return 'player_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function getCostHtml(costs) {
+            let html = '';
+            for (const currency in costs) {
+                if (costs[currency] > 0) {
+                    html += `<span class="cost-item"><span class="icon ${currency}"></span> ${formatNumber(costs[currency])}</span>`;
+                }
+            }
+            return html;
+        }
+
+        function canAfford(costs) {
+            for (const currency in costs) {
+                if (currency === 'gptc' && gptc < costs[currency]) return false;
+                if (currency === 'ton' && ton < costs[currency]) return false;
+                if (currency === 'aiCu' && aiCu < costs[currency]) return false;
+            }
+            return true;
+        }
+
+        function deductCost(costs) {
+            for (const currency in costs) {
+                if (currency === 'gptc') gptc -= costs[currency];
+                if (currency === 'ton') ton -= costs[currency];
+                if (currency === 'aiCu') aiCu -= costs[currency];
+            }
+        }
+
+        function getBoostMultiplier(type) {
+            let multiplier = 1;
+            for (const boostId in activeBoosts) {
+                const boost = activeBoosts[boostId];
+                const originalBoost = ALL_BOOSTS.find(b => b.id === boostId);
+                if (originalBoost && originalBoost.type === type && boost.endTime > Date.now()) {
+                    multiplier *= originalBoost.multiplier;
+                }
+            }
+            return multiplier;
+        }
+
+        // --- Game State Management ---
+        function saveGame() {
+            localStorage.setItem('gptc', gptc.toFixed(2));
+            localStorage.setItem('ton', ton.toFixed(2));
+            localStorage.setItem('aiCu', aiCu.toFixed(2));
+            localStorage.setItem('worldProgress', worldProgress.toFixed(2));
+            localStorage.setItem('upgrades', JSON.stringify(upgrades));
+            localStorage.setItem('computerParts', JSON.stringify(computerParts));
+            localStorage.setItem('missions', JSON.stringify(missions));
+            localStorage.setItem('collectedCards', JSON.stringify(collectedCards));
+            localStorage.setItem('cardsRefreshTime', cardsRefreshTime);
+            localStorage.setItem('currentAvailableCards', JSON.stringify(currentAvailableCards));
+            localStorage.setItem('ownedSkins', JSON.stringify(ownedSkins));
+            localStorage.setItem('activeSkin', activeSkin);
+            localStorage.setItem('activeBoosts', JSON.stringify(activeBoosts));
+            localStorage.setItem('introShown', introShown);
+
+            // Save clan data
+            localStorage.setItem('playerNickname', playerNickname);
+            localStorage.setItem('playerID', playerID);
+            localStorage.setItem('myClan', myClan);
+            localStorage.setItem('myClanRank', myClanRank);
+            localStorage.setItem('myClanMembers', myClanMembers);
+            localStorage.setItem('myClanTotalProgress', myClanTotalProgress);
+        }
+
+        function loadGame() {
+            gptc = parseFloat(localStorage.getItem('gptc')) || 0;
+            ton = parseFloat(localStorage.getItem('ton')) || 0;
+            aiCu = parseFloat(localStorage.getItem('aiCu')) || 0;
+            worldProgress = parseFloat(localStorage.getItem('worldProgress')) || 0;
+            upgrades = JSON.parse(localStorage.getItem('upgrades')) || {};
+            computerParts = JSON.parse(localStorage.getItem('computerParts')) || {};
+            missions = JSON.parse(localStorage.getItem('missions')) || {};
+            collectedCards = JSON.parse(localStorage.getItem('collectedCards')) || {};
+            cardsRefreshTime = parseInt(localStorage.getItem('cardsRefreshTime')) || 0;
+            currentAvailableCards = JSON.parse(localStorage.getItem('currentAvailableCards')) || [];
+            ownedSkins = JSON.parse(localStorage.getItem('ownedSkins')) || { 'default': true };
+            activeSkin = localStorage.getItem('activeSkin') || 'default';
+            activeBoosts = JSON.parse(localStorage.getItem('activeBoosts')) || {};
+            
+            // Load clan data
+            playerNickname = localStorage.getItem('playerNickname') || 'Аноним';
+            playerID = localStorage.getItem('playerID') || generateUniqueId();
+            myClan = localStorage.getItem('myClan') || '';
+            myClanRank = localStorage.getItem('myClanRank') || 'N/A';
+            myClanMembers = localStorage.getItem('myClanMembers') || 'N/A';
+            myClanTotalProgress = localStorage.getItem('myClanTotalProgress') || 'N/A';
+
+            // Ensure introShown is boolean
+            introShown = localStorage.getItem('introShown') === 'true';
+        }
+
+        function calculateStats() {
+            let currentClickPower = BASE_CLICK_POWER;
+            let currentAutoClickPower = BASE_AUTO_CLICK_POWER;
+            let currentWorldProgressPerClick = BASE_WORLD_PROGRESS_PER_CLICK;
+
+            // Upgrades
+            ALL_UPGRADES.forEach(upgradeData => {
+                const level = (upgrades[upgradeData.id] ? upgrades[upgradeData.id].level : 0);
+                if (level > 0) {
+                    if (upgradeData.basePowerBoost) currentClickPower += upgradeData.basePowerBoost * Math.pow(upgradeData.powerBoostMultiplier, level - 1);
+                    if (upgradeData.baseAutoBoost) currentAutoClickPower += upgradeData.baseAutoBoost * Math.pow(upgradeData.autoBoostMultiplier, level - 1);
+                    if (upgradeData.baseWorldBoost) currentWorldProgressPerClick += upgradeData.baseWorldBoost * Math.pow(upgradeData.worldBoostMultiplier, level - 1);
+                }
+            });
+
+            // Cards
+            ALL_CARDS.forEach(cardData => {
+                const level = (collectedCards[cardData.id] ? collectedCards[cardData.id].level : 0);
+                if (level > 0) {
+                    if (cardData.bonus.clickPower) currentClickPower += cardData.bonus.clickPower.base * Math.pow(cardData.bonus.clickPower.multiplier, level - 1);
+                    if (cardData.bonus.autoClickPower) currentAutoClickPower += cardData.bonus.autoClickPower.base * Math.pow(cardData.bonus.autoClickPower.multiplier, level - 1);
+                    if (cardData.bonus.worldProgressPerClick) currentWorldProgressPerClick += cardData.bonus.worldProgressPerClick.base * Math.pow(cardData.bonus.worldProgressPerClick.multiplier, level - 1);
+                }
+            });
+
+            // Computer Parts
+            ALL_COMPUTER_PARTS.forEach(partData => {
+                const level = (computerParts[partData.id] ? computerParts[partData.id].level : 0);
+                if (level > 0) {
+                    if (partData.basePowerBoost) currentClickPower += partData.basePowerBoost * Math.pow(partData.powerBoostMultiplier, level - 1);
+                    if (partData.baseAutoBoost) currentAutoClickPower += partData.baseAutoBoost * Math.pow(partData.autoBoostMultiplier, level - 1);
+                    if (partData.baseWorldBoost) currentWorldProgressPerClick += partData.baseWorldBoost * Math.pow(partData.worldBoostMultiplier, level - 1);
+                }
+            });
+
+            clickPower = currentClickPower;
+            autoClickPower = currentAutoClickPower;
+            return currentWorldProgressPerClick;
+        }
+
+        function updateDisplay() {
+            const currentWorldProgressPerClick = calculateStats(); // Recalculate stats
+
+            const effectiveClickPower = clickPower * getBoostMultiplier('clickPower');
+            const effectiveAutoClickPower = autoClickPower * getBoostMultiplier('autoClickPower');
+
+            gptcCountElem.textContent = formatNumber(gptc);
+            tonCountElem.textContent = formatNumber(ton);
+            aiCuCountElem.textContent = formatNumber(aiCu);
+            clickPowerElem.textContent = formatNumber(effectiveClickPower);
+            autoClickPowerDisplayElem.textContent = formatNumber(effectiveAutoClickPower);
+            worldProgressFill.style.width = `${(worldProgress / WORLD_MAX_PROGRESS) * 100}%`;
+            worldProgressText.textContent = `${(worldProgress / WORLD_MAX_PROGRESS * 100).toFixed(2)}%`;
+            presaleTonCountElem.textContent = formatNumber(ton);
+
+            // Update clan display
+            playerNicknameElem.textContent = playerNickname;
+            playerIDElem.textContent = playerID;
+            myClanNameElem.textContent = myClan || 'Нет';
+            myClanRankElem.textContent = myClanRank;
+            myClanMembersElem.textContent = myClanMembers;
+            myClanTotalProgressElem.textContent = myClanTotalProgress;
+
+            // Update global stats (imitation)
+            globalOnlinePlayersElem.textContent = formatNumber(1000 + Math.floor(Math.random() * 500)); // 1000 to 1500
+            globalTotalGptcMinedElem.textContent = formatNumber(1_000_000_000 + gptc + Math.floor(Math.random() * 10_000_000_000)); // Huge number + your progress
+            globalPlayerRankElem.textContent = formatNumber(Math.max(1, Math.floor(1000000 / (gptc / 1000 + 1)))); // Approximate rank
+
+            // Update stats modal
+            gptcCountStat.textContent = formatNumber(gptc);
+            tonCountStat.textContent = formatNumber(ton);
+            aiCuCountStat.textContent = formatNumber(aiCu);
+            clickPowerStat.textContent = formatNumber(effectiveClickPower);
+            autoClickPowerDisplayStat.textContent = formatNumber(effectiveAutoClickPower);
+            worldProgressTextStat.textContent = `${(worldProgress / WORLD_MAX_PROGRESS * 100).toFixed(2)}%`;
+        }
+
+        // --- Navigation ---
+        function setupNavigation() {
+            const navButtons = document.querySelectorAll('.nav-button');
+            const modals = document.querySelectorAll('.modal');
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    modals.forEach(modal => modal.style.display = 'none');
+                    button.classList.add('active');
+
+                    let modalId = button.id.replace('btn', '').toLowerCase() + 'Modal';
+                    if (button.id === 'btnChests') modalId = 'chestsModal'; // Special case for Chests button
+                    if (button.id === 'btnAbout') modalId = 'aboutModal'; // Special case for About button
+                    if (button.id === 'btnPreSale') modalId = 'presaleModal'; // Special case for Presale button
+
+                    const targetModal = document.getElementById(modalId);
+                    if (targetModal) {
+                        targetModal.style.display = 'flex';
+                        if (modalId === 'upgradesModal') renderUpgrades();
+                        if (modalId === 'computerModal') renderComputerParts();
+                        if (modalId === 'missionsModal') renderMissions();
+                        if (modalId === 'cardsModal') renderCards();
+                        if (modalId === 'shopModal') renderSkinsShop();
+                        if (modalId === 'boostsModal') {
+                            renderBoostsShop();
+                            renderActiveBoosts();
+                        }
+                        if (modalId === 'clanModal') {
+                            playerNicknameElem.textContent = playerNickname;
+                            playerIDElem.textContent = playerID;
+                            clanNameInput.value = myClan || '';
+                            myClanNameElem.textContent = myClan || 'Нет';
+                            myClanRankElem.textContent = myClanRank;
+                            myClanMembersElem.textContent = myClanMembers;
+                            myClanTotalProgressElem.textContent = myClanTotalProgress;
+                        }
+                    } else if (button.id === 'btnHome') {
+                        gameContainer.style.display = 'block';
+                    }
+                });
+            });
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            document.querySelectorAll('.nav-button').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('btnHome').classList.add('active');
+            gameContainer.style.display = 'block';
+        }
+
+        // --- Main Button Logic (Tap) ---
+        mainButton.addEventListener('click', (event) => {
+            const currentWorldProgressPerClick = calculateStats();
+            const effectiveClickPower = clickPower * getBoostMultiplier('clickPower');
+            
+            gptc += effectiveClickPower;
+            worldProgress += currentWorldProgressPerClick * getBoostMultiplier('worldProgressPerClick');
+
+            updateMissionProgress('click_100', 1);
+            
+            mainButton.classList.add('clicked');
+            setTimeout(() => {
+                mainButton.classList.remove('clicked');
+            }, 100);
+
+            const floatingText = document.createElement('div');
+            floatingText.classList.add('floating-text');
+            floatingText.textContent = `+${formatNumber(effectiveClickPower)}`;
+            
+            floatingText.style.left = `${event.clientX}px`;
+            floatingText.style.top = `${event.clientY}px`;
+            
+            document.body.appendChild(floatingText);
+
+            floatingText.addEventListener('animationend', () => {
+                floatingText.remove();
+            });
+            updateDisplay(); // Update display immediately after click
+            saveGame(); // Save game immediately after click
+        });
+
+        // --- Auto Clicker ---
+        function startAutoClicker() {
+            setInterval(() => {
+                const currentWorldProgressPerClick = calculateStats();
+                const effectiveAutoClick = autoClickPower * getBoostMultiplier('autoClickPower');
+                if (effectiveAutoClick > 0) {
+                    gptc += effectiveAutoClick;
+                    // Auto world progress is a fraction of click progress
+                    worldProgress += (currentWorldProgressPerClick / 10) * getBoostMultiplier('worldProgressPerClick'); 
+                    updateDisplay();
+                    saveGame();
+                }
+            }, 1000); // Every second
+        }
+
+        // --- Upgrades Logic ---
+        function renderUpgrades() {
+            upgradesList.innerHTML = '';
+            ALL_UPGRADES.forEach(upgradeData => {
+                const currentLevel = (upgrades[upgradeData.id] ? upgrades[upgradeData.id].level : 0);
+                const nextLevel = currentLevel + 1;
+
+                if (nextLevel > upgradeData.maxLevel) {
+                    const item = document.createElement('div');
+                    item.classList.add('upgrade-item');
+                    item.innerHTML = `
+                        <div class="upgrade-info">
+                            <h3>${upgradeData.name} (Уровень ${currentLevel} / ${upgradeData.maxLevel})</h3>
+                            <p>${upgradeData.description}</p>
+                            <p style="color: #00ff00;">Максимальный уровень достигнут!</p>
+                        </div>
+                        <button class="buy-button" disabled>Макс.</button>
+                    `;
+                    upgradesList.appendChild(item);
+                    return;
+                }
+
+                const nextCost = {};
+                for (const currency in upgradeData.baseCost) {
+                    nextCost[currency] = upgradeData.baseCost[currency] * Math.pow(upgradeData.costMultiplier, currentLevel);
+                }
+                
+                const canAffordUpgrade = canAfford(nextCost);
+                
+                let bonusInfo = [];
+                if (upgradeData.basePowerBoost) bonusInfo.push(`+${formatNumber(upgradeData.basePowerBoost * Math.pow(upgradeData.powerBoostMultiplier, currentLevel))} к силе клика`);
+                if (upgradeData.baseAutoBoost) bonusInfo.push(`+${formatNumber(upgradeData.baseAutoBoost * Math.pow(upgradeData.autoBoostMultiplier, currentLevel))} к авто-заработку`);
+                if (upgradeData.baseWorldBoost) bonusInfo.push(`+${formatNumber(upgradeData.baseWorldBoost * Math.pow(upgradeData.worldBoostMultiplier, currentLevel))}% к прогрессу мира`);
+
+                const item = document.createElement('div');
+                item.classList.add('upgrade-item');
+                item.innerHTML = `
+                    <div class="upgrade-info">
+                        <h3>${upgradeData.name} (Уровень ${currentLevel} / ${upgradeData.maxLevel})</h3>
+                        <p>${upgradeData.description}</p>
+                        <p>Бонус: ${bonusInfo.join(', ') || 'Нет'}</p>
+                        <p>Следующая цена: ${getCostHtml(nextCost)}</p>
+                    </div>
+                    <button class="buy-button" onclick="buyUpgrade('${upgradeData.id}')" ${!canAffordUpgrade ? 'disabled' : ''}>Купить</button>
+                `;
+                upgradesList.appendChild(item);
+            });
+        }
+
+        function buyUpgrade(id) {
+            const upgradeData = ALL_UPGRADES.find(u => u.id === id);
+            if (!upgradeData) return;
+
+            const currentLevel = (upgrades[id] ? upgrades[id].level : 0);
+            if (currentLevel >= upgradeData.maxLevel) {
+                showToast('Это улучшение уже на максимальном уровне!');
+                return;
+            }
+
+            const nextCost = {};
+            for (const currency in upgradeData.baseCost) {
+                nextCost[currency] = upgradeData.baseCost[currency] * Math.pow(upgradeData.costMultiplier, currentLevel);
+            }
+
+            if (canAfford(nextCost)) {
+                deductCost(nextCost);
+                upgrades[id] = { level: currentLevel + 1 };
+
+                showToast(`Улучшение "${upgradeData.name}" куплено!`);
+                updateMissionProgress('buy_1_upgrade', 1);
+                updateDisplay();
+                saveGame();
+                renderUpgrades();
+            } else {
+                showToast('Недостаточно ресурсов для этого улучшения!');
+            }
+        }
+
+        // --- Computer Parts Logic ---
+        function renderComputerParts() {
+            computerPartsList.innerHTML = '';
+            ALL_COMPUTER_PARTS.forEach(partData => {
+                const currentLevel = (computerParts[partData.id] ? computerParts[partData.id].level : 0);
+                const nextLevel = currentLevel + 1;
+
+                if (nextLevel > partData.maxLevel) {
+                    const item = document.createElement('div');
+                    item.classList.add('computer-part-item');
+                    item.innerHTML = `
+                        <div class="computer-part-info">
+                            <h3>${partData.name} (Уровень ${currentLevel} / ${partData.maxLevel})</h3>
+                            <p>${partData.description}</p>
+                            <p style="color: #00ff00;">Максимальный уровень достигнут!</p>
+                        </div>
+                        <button class="buy-button" disabled>Макс.</button>
+                    `;
+                    computerPartsList.appendChild(item);
+                    return;
+                }
+
+                const nextCost = {};
+                for (const currency in partData.baseCost) {
+                    nextCost[currency] = partData.baseCost[currency] * Math.pow(partData.costMultiplier, currentLevel);
+                }
+                
+                const canAffordPart = canAfford(nextCost);
+                
+                let bonusInfo = [];
+                if (partData.basePowerBoost) bonusInfo.push(`+${formatNumber(partData.basePowerBoost * Math.pow(partData.powerBoostMultiplier, currentLevel))} к силе клика`);
+                if (partData.baseAutoBoost) bonusInfo.push(`+${formatNumber(partData.baseAutoBoost * Math.pow(partData.autoBoostMultiplier, currentLevel))} к авто-заработку`);
+                if (partData.baseWorldBoost) bonusInfo.push(`+${formatNumber(partData.baseWorldBoost * Math.pow(partData.worldBoostMultiplier, currentLevel))}% к прогрессу мира`);
+
+                const item = document.createElement('div');
+                item.classList.add('computer-part-item');
+                item.innerHTML = `
+                    <div class="computer-part-info">
+                        <h3>${partData.name} (Уровень ${currentLevel} / ${partData.maxLevel})</h3>
+                        <p>${partData.description}</p>
+                        <p>Бонус: ${bonusInfo.join(', ') || 'Нет'}</p>
+                        <p>Следующая цена: ${getCostHtml(nextCost)}</p>
+                    </div>
+                    <button class="buy-button" onclick="buyComputerPart('${partData.id}')" ${!canAffordPart ? 'disabled' : ''}>Купить</button>
+                `;
+                computerPartsList.appendChild(item);
+            });
+        }
+
+        function buyComputerPart(id) {
+            const partData = ALL_COMPUTER_PARTS.find(p => p.id === id);
+            if (!partData) return;
+
+            const currentLevel = (computerParts[id] ? computerParts[id].level : 0);
+            if (currentLevel >= partData.maxLevel) {
+                showToast('Этот компонент ПК уже на максимальном уровне!');
+                return;
+            }
+
+            const nextCost = {};
+            for (const currency in partData.baseCost) {
+                nextCost[currency] = partData.baseCost[currency] * Math.pow(partData.costMultiplier, currentLevel);
+            }
+
+            if (canAfford(nextCost)) {
+                deductCost(nextCost);
+                computerParts[id] = { level: currentLevel + 1 };
+
+                showToast(`Компонент "${partData.name}" куплен!`);
+                updateMissionProgress('buy_1_computer_part', 1);
+                updateDisplay();
+                saveGame();
+                renderComputerParts();
+            } else {
+                showToast('Недостаточно ресурсов для этого компонента ПК!');
+            }
+        }
+
+        // --- Missions Logic ---
+        function updateMissionProgress(missionId, value) {
+            const mission = missions[missionId];
+            if (!mission || mission.completed) return;
+
+            if (mission.type === 'click' || mission.type === 'upgrade_bought' || 
+                mission.type === 'card_bought' || mission.type === 'skin_bought' || 
+                mission.type === 'boost_bought' || mission.type === 'computer_part_bought') {
+                mission.current += value;
+            } else if (mission.type === 'gptc_reach') {
+                mission.current = Math.max(mission.current, gptc);
+            } else if (mission.type === 'world_progress_reach') {
+                mission.current = Math.max(mission.current, worldProgress);
+            }
+            
+            if (mission.type === 'code_input') {
+                // Handled separately by input function
+            } else if (mission.current >= mission.target) {
+                mission.completed = true;
+                showToast(`Миссия "${mission.name}" выполнена!`, 'success');
+            }
+            saveGame();
+            renderMissions();
+        }
+
+        function renderMissions() {
+            missionsList.innerHTML = '';
+            ALL_MISSIONS.forEach(missionData => {
+                const mission = missions[missionData.id];
+                if (!mission) return; // Mission might have been claimed and deleted
+
+                const item = document.createElement('div');
+                item.classList.add('mission-item');
+
+                let statusText = '';
+                let buttonHtml = '';
+                let isClaimable = false;
+
+                if (mission.completed) {
+                    statusText = '<span class="mission-status completed">Выполнено!</span>';
+                    isClaimable = true;
+                } else {
+                    statusText = `Прогресс: ${formatNumber(mission.current)}/${formatNumber(mission.target)}`;
+                }
+
+                if (isClaimable) {
+                    buttonHtml = `<button class="claim-button" onclick="claimMissionReward('${mission.id}')">Забрать награду (${getCostHtml(mission.reward)})</button>`;
+                } else if (mission.type === 'code_input' && !mission.completed) {
+                    buttonHtml = `<input type="text" id="secretCodeInput_${mission.id}" placeholder="Введите код">
+                                  <button class="complete-button" onclick="checkSecretCode('${mission.id}')">Проверить</button>`;
+                }
+
+                item.innerHTML = `
+                    <div class="mission-info">
+                        <h3>${mission.name}</h3>
+                        <p>${statusText}</p>
+                        <p>Награда: ${getCostHtml(mission.reward)}</p>
+                    </div>
+                    ${buttonHtml}
+                `;
+                missionsList.appendChild(item);
+            });
+        }
+
+        function claimMissionReward(id) {
+            const mission = missions[id];
+            if (!mission || !mission.completed) return;
+
+            for (const currency in mission.reward) {
+                if (currency === 'gptc') gptc += mission.reward[currency];
+                if (currency === 'ton') ton += mission.reward[currency];
+                if (currency === 'aiCu') aiCu += mission.reward[currency];
+            }
+            
+            // Missions are now one-time, remove after claiming.
+            delete missions[id]; 
+
+            showToast(`Награда за миссию "${mission.name}" получена!`);
+            updateDisplay();
+            saveGame();
+            renderMissions();
+        }
+
+        function checkSecretCode(missionId) {
+            const input = document.getElementById(`secretCodeInput_${missionId}`);
+            const code = input.value.trim();
+            const mission = missions[missionId];
+
+            if (mission && !mission.completed && code === mission.target) {
+                mission.current = mission.target;
+                mission.completed = true;
+                showToast('Секретный код активирован!', 'success');
+                updateDisplay();
+                saveGame();
+                renderMissions();
+            } else {
+                showToast('Неверный секретный код!', 'error');
+            }
+        }
+
+        // --- Cards Logic ---
+        function generateAvailableCards() {
+            currentAvailableCards = [];
+            const availableToGenerate = ALL_CARDS.filter(card => {
+                const currentLevel = (collectedCards[card.id] ? collectedCards[card.id].level : 0);
+                return currentLevel < card.maxLevel;
+            });
+
+            // If all cards are maxed, do not generate new ones
+            if (availableToGenerate.length === 0) {
+                cardsRefreshTime = Date.now() + (6 * 60 * 60 * 1000); // Still set a refresh time
+                return;
+            }
+
+            const shuffledCards = [...availableToGenerate].sort(() => 0.5 - Math.random());
+            let count = 0;
+            for (let i = 0; i < shuffledCards.length && count < 3; i++) {
+                currentAvailableCards.push(shuffledCards[i].id);
+                count++;
+            }
+            cardsRefreshTime = Date.now() + (6 * 60 * 60 * 1000); // Refresh every 6 hours
+            saveGame();
+            renderCards();
+        }
+
+        function renderCards() {
+            cardsList.innerHTML = '';
+            if (currentAvailableCards.length === 0 || Date.now() > cardsRefreshTime) {
+                generateAvailableCards();
+            }
+            
+            if (currentAvailableCards.length === 0) {
+                cardsList.innerHTML = '<p style="text-align: center;">Все доступные карты собраны! Дождитесь обновления.</p>';
+            }
+
+            currentAvailableCards.forEach(cardId => {
+                const cardData = ALL_CARDS.find(c => c.id === cardId);
+                if (!cardData) return;
+
+                const currentLevel = (collectedCards[cardData.id] ? collectedCards[cardData.id].level : 0);
+                const nextLevel = currentLevel + 1;
+
+                if (nextLevel > cardData.maxLevel) {
+                    // This card should not be in currentAvailableCards if maxed.
+                    // But if it is, display it as maxed out.
+                     const item = document.createElement('div');
+                    item.classList.add('card-item');
+                    item.innerHTML = `
+                        <div class="card-details">
+                            <h3>${cardData.name} (Уровень ${currentLevel} / ${cardData.maxLevel}) <span style="color: #ffcc00;">(${cardData.rarity})</span></h3>
+                            <p>${cardData.description}</p>
+                            <p style="color: #00ff00;">Максимальный уровень достигнут!</p>
+                        </div>
+                        <div class="card-actions">
+                            <button class="buy-button" disabled>Макс.</button>
+                        </div>
+                    `;
+                    cardsList.appendChild(item);
+                    return;
+                }
+
+                const nextCost = {};
+                for (const currency in cardData.baseCost) {
+                    nextCost[currency] = cardData.baseCost[currency] * Math.pow(cardData.costMultiplier, currentLevel);
+                }
+                
+                const canAffordCard = canAfford(nextCost);
+                
+                let bonusInfo = [];
+                if (cardData.bonus.clickPower) bonusInfo.push(`+${formatNumber(cardData.bonus.clickPower.base * Math.pow(cardData.bonus.clickPower.multiplier, currentLevel))} к силе клика`);
+                if (cardData.bonus.autoClickPower) bonusInfo.push(`+${formatNumber(cardData.bonus.autoClickPower.base * Math.pow(cardData.bonus.autoClickPower.multiplier, currentLevel))} к авто-заработку`);
+                if (cardData.bonus.worldProgressPerClick) bonusInfo.push(`+${formatNumber(cardData.bonus.worldProgressPerClick.base * Math.pow(cardData.bonus.worldProgressPerClick.multiplier, currentLevel))}% к прогрессу мира`);
+
+
+                const item = document.createElement('div');
+                item.classList.add('card-item');
+                item.innerHTML = `
+                    <div class="card-details">
+                        <h3>${cardData.name} (Уровень ${currentLevel} / ${cardData.maxLevel}) <span style="color: #ffcc00;">(${cardData.rarity})</span></h3>
+                        <p>${cardData.description}</p>
+                        <p>Бонус: ${bonusInfo.join(', ') || 'Нет'}</p>
+                        <p>Цена: ${getCostHtml(nextCost)}</p>
+                    </div>
+                    <div class="card-actions">
+                        <button class="buy-button" onclick="buyCard('${cardData.id}')" ${!canAffordCard ? 'disabled' : ''}>
+                            Купить
+                        </button>
+                    </div>
+                `;
+                cardsList.appendChild(item);
+            });
+            updateCardsRefreshTimer();
+        }
+
+        function buyCard(id) {
+            const cardData = ALL_CARDS.find(c => c.id === id);
+            if (!cardData) return;
+
+            const currentLevel = (collectedCards[id] ? collectedCards[id].level : 0);
+            if (currentLevel >= cardData.maxLevel) {
+                showToast('Эта карта уже на максимальном уровне!');
+                return;
+            }
+
+            const nextCost = {};
+            for (const currency in cardData.baseCost) {
+                nextCost[currency] = cardData.baseCost[currency] * Math.pow(cardData.costMultiplier, currentLevel);
+            }
+
+            if (canAfford(nextCost)) {
+                deductCost(nextCost);
+                collectedCards[id] = { level: currentLevel + 1 };
+                
+                showToast(`Карта "${cardData.name}" куплена!`);
+                updateMissionProgress('buy_1_card', 1);
+                updateDisplay();
+                saveGame();
+                currentAvailableCards = currentAvailableCards.filter(cardId => cardId !== id); // Remove bought card
+                renderCards(); // Re-render to show updated status
+            } else {
+                showToast('Недостаточно ресурсов для этой карты!');
+            }
+        }
+
+        function updateCardsRefreshTimer() {
+            const now = Date.now();
+            const timeLeft = cardsRefreshTime - now;
+            if (timeLeft <= 0) {
+                cardsRefreshTimerElem.textContent = 'Доступны новые карты!';
+                // generateAvailableCards() is already called in renderCards if time <= 0
+            } else {
+                const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+                const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+                cardsRefreshTimerElem.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+
+        function startCardsRefreshTimer() {
+            setInterval(updateCardsRefreshTimer, 1000);
+        }
+
+        // --- Chests Logic ---
+        function buyChest() {
+            const CHEST_COST = 1000;
+            if (gptc < CHEST_COST) {
+                showToast('Недостаточно GPTC для покупки сундука!');
+                return;
+            }
+            gptc -= CHEST_COST;
+            let rewardAmount = 0;
+            let rewardMessage = '';
+            const random = Math.random();
+            if (random < 0.7) { // 70% chance for GPTC
+                rewardAmount = Math.floor(Math.random() * 1500) + 500; // 500-2000 GPTC
+                gptc += rewardAmount;
+                rewardMessage = `Вы нашли ${formatNumber(rewardAmount)} GPTC!`;
+            } else if (random < 0.9) { // 20% chance for World Progress Boost
+                rewardAmount = Math.floor(Math.random() * 50) + 10; // 10-60 progress
+                worldProgress += rewardAmount;
+                rewardMessage = `Вы получили бонус к прогрессу мира: +${formatNumber(rewardAmount)}%!`;
+            } else { // 10% chance for AI-CU
+                rewardAmount = Math.floor(Math.random() * 3) + 1; // 1-3 AI-CU
+                aiCu += rewardAmount;
+                rewardMessage = `Вы нашли ${formatNumber(rewardAmount)} AI-CU!`;
+            }
+            showToast(`Сундук открыт! ${rewardMessage}`);
+            updateDisplay();
+            saveGame();
+        }
+
+        // --- Pre-Sale Logic ---
+        function buyPreSaleTokens() {
+            const tonAmount = parseFloat(presaleTonInput.value);
+            const EXCHANGE_RATE = 1000; // 1 TON = 1000 GPTC
+
+            if (isNaN(tonAmount) || tonAmount <= 0) {
+                showToast('Введите корректное количество TON!');
+                return;
+            }
+            if (ton < tonAmount) {
+                showToast('Недостаточно TON!');
+                return;
+            }
+            ton -= tonAmount;
+            const gptcGained = tonAmount * EXCHANGE_RATE;
+            gptc += gptcGained;
+            showToast(`Успешно! Вы обменяли ${formatNumber(tonAmount)} TON на ${formatNumber(gptcGained)} GPTC!`);
+            presaleTonInput.value = ''; // Clear input
+            updateDisplay();
+            saveGame();
+        }
+
+        // --- Shop Logic (AI-CU and Skins) ---
+        function buyAiCuPackage(amount, price, exclusiveSkinId = null) {
+            // This is a simulation of purchase. For real payments, backend and Telegram.WebApp.openInvoice() would be needed.
+            aiCu += amount;
+            showToast(`Вы "приобрели" ${formatNumber(amount)} AI-CU за $${price.toFixed(2)}!`);
+            if (exclusiveSkinId && ALL_SKINS.find(s => s.id === exclusiveSkinId)) {
+                ownedSkins[exclusiveSkinId] = true;
+                showToast(`Получен эксклюзивный скин: ${ALL_SKINS.find(s => s.id === exclusiveSkinId).name}!`);
+            }
+            updateMissionProgress('buy_1_skin', 1); // Buying an AI-CU package might count towards skin mission
+            updateDisplay();
+            saveGame();
+            renderSkinsShop();
+        }
+
+        function renderSkinsShop() {
+            skinsList.innerHTML = '';
+            const currentSkin = ALL_SKINS.find(s => s.id === activeSkin);
+            if (currentSkin) {
+                currentSkinPreview.style.backgroundImage = `url('${currentSkin.imageUrl}')`;
+                currentSkinPreview.title = `Текущий скин: ${currentSkin.name}`;
+            } else {
+                currentSkinPreview.style.backgroundImage = `url('${ALL_SKINS[0].imageUrl}')`; // Fallback to default
+                currentSkinPreview.title = `Текущий скин: Неизвестный`;
+            }
+            
+            ALL_SKINS.forEach(skin => {
+                if (skin.id === 'default') return;
+                
+                // Exclude exclusive skins from direct purchase list if they are not owned
+                if (skin.exclusive && !ownedSkins[skin.id]) {
+                    return; 
+                }
+
+                const isOwned = ownedSkins[skin.id];
+                const isActive = activeSkin === skin.id;
+                const item = document.createElement('div');
+                item.classList.add('store-item', 'skin-item');
+                item.innerHTML = `
+                    <div class="skin-preview" style="background-image: url('${skin.imageUrl}')"></div>
+                    <div class="shop-item-details">
+                        <h3>${skin.name}</h3>
+                        ${skin.exclusive ? `<p style="color: #ffcc00;">Эксклюзивный</p>` : `<p>Цена: ${getCostHtml({ aiCu: skin.price })}</p>`}
+                    </div>
+                    <div class="shop-item-actions">
+                        ${isActive ? '<button class="buy-button" disabled>Активно</button>' :
+                           isOwned ? `<button class="buy-button" onclick="applySkin('${skin.id}')">Применить</button>` :
+                           `<button class="buy-button" onclick="buySkin('${skin.id}')" ${aiCu < skin.price ? 'disabled' : ''}>Купить</button>`
+                        }
+                    </div>
+                `;
+                skinsList.appendChild(item);
+            });
+        }
+
+        function buySkin(id) {
+            const skin = ALL_SKINS.find(s => s.id === id);
+            if (!skin || ownedSkins[id] || aiCu < skin.price) {
+                showToast('Недостаточно AI-CU или скин уже куплен!');
+                return;
+            }
+            aiCu -= skin.price;
+            ownedSkins[id] = true;
+            showToast(`Вы купили скин "${skin.name}"!`);
+            updateMissionProgress('buy_1_skin', 1);
+            updateDisplay();
+            saveGame();
+            renderSkinsShop();
+        }
+
+        function applySkin(id) {
+            const skin = ALL_SKINS.find(s => s.id === id);
+            if (!skin || !ownedSkins[id] || activeSkin === id) return;
+            activeSkin = id;
+            applyActiveSkin();
+            showToast(`Скин "${skin.name}" применён!`);
+            saveGame();
+            renderSkinsShop();
+        }
+
+        function applyActiveSkin() {
+            const skin = ALL_SKINS.find(s => s.id === activeSkin);
+            if (skin) {
+                mainButton.style.backgroundImage = `url('${skin.imageUrl}')`;
+            } else {
+                mainButton.style.backgroundImage = `url('${ALL_SKINS[0].imageUrl}')`; // Fallback to default
+                activeSkin = 'default'; // Ensure active skin is valid
+            }
+        }
+
+        // --- Boosts Logic ---
+        function renderBoostsShop() {
+            boostsShopList.innerHTML = '';
+            ALL_BOOSTS.forEach(boost => {
+                const item = document.createElement('div');
+                item.classList.add('store-item', 'boost-item');
+                const canAffordBoost = canAfford(boost.price);
+                item.innerHTML = `
+                    <div class="shop-item-details">
+                        <h3>${boost.name}</h3>
+                        <p>${boost.description}</p>
+                        <p>Цена: ${getCostHtml(boost.price)}</p>
+                    </div>
+                    <div class="shop-item-actions">
+                        <button class="buy-button" onclick="buyBoost('${boost.id}')" ${!canAffordBoost ? 'disabled' : ''}>Купить</button>
+                    </div>
+                `;
+                boostsShopList.appendChild(item);
+            });
+        }
+
+        function buyBoost(id) {
+            const boost = ALL_BOOSTS.find(b => b.id === id);
+            if (!boost) return;
+
+            if (canAfford(boost.price)) {
+                deductCost(boost.price);
+                const endTime = Date.now() + (boost.duration * 1000);
+                activeBoosts[id] = { endTime: endTime };
+                showToast(`Буст "${boost.name}" активирован на ${boost.duration / 3600} ч.!`);
+                updateMissionProgress('buy_1_boost', 1);
+                updateDisplay();
+                saveGame();
+                renderActiveBoosts();
+                renderBoostsShop();
+            } else {
+                showToast('Недостаточно ресурсов для этого буста!');
+            }
+        }
+
+        function renderActiveBoosts() {
+            activeBoostsList.innerHTML = '';
+            let hasActiveBoosts = false;
+            // Filter out expired boosts first
+            for (const boostId in activeBoosts) {
+                if (activeBoosts[boostId].endTime <= Date.now()) {
+                    delete activeBoosts[boostId];
+                }
+            }
+
+            for (const boostId in activeBoosts) {
+                const boost = activeBoosts[boostId];
+                const originalBoost = ALL_BOOSTS.find(b => b.id === boostId);
+                if (originalBoost) {
+                    hasActiveBoosts = true;
+                    const timeLeft = boost.endTime - Date.now();
+                    const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+                    const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+                    const timeLeftString = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                    const item = document.createElement('div');
+                    item.classList.add('boost-item');
+                    item.innerHTML = `
+                        <div class="shop-item-details">
+                            <h3>${originalBoost.name}</h3>
+                            <p>Осталось: <span>${timeLeftString}</span></p>
+                            <p>Бонус: x${originalBoost.multiplier}</p>
+                        </div>
+                    `;
+                    activeBoostsList.appendChild(item);
+                }
+            }
+            if (!hasActiveBoosts) {
+                activeBoostsList.innerHTML = '<p style="text-align: center;">Активных бустов нет.</p>';
+            }
+            saveGame(); // Save after filtering expired boosts
+        }
+
+        function startBoostsTimer() {
+            setInterval(() => {
+                renderActiveBoosts();
+                updateDisplay();
+            }, 1000);
+        }
+
+        // --- Clan Logic (Imitation) ---
+        function joinOrCreateClan() {
+            const desiredClanName = clanNameInput.value.trim();
+            if (desiredClanName.length < 3) {
+                showToast('Название клана должно быть не менее 3 символов!', 'error');
+                return;
+            }
+
+            if (myClan && myClan !== desiredClanName) {
+                showToast(`Вы уже в клане "${myClan}". Выйдите, чтобы присоединиться к другому.`, 'info');
+                return;
+            }
+             if (myClan === desiredClanName) {
+                showToast(`Вы уже в клане "${myClan}".`, 'info');
+                return;
+            }
+
+            // Imitation: if clan exists, join it. Otherwise, create it.
+            // In a real game, this would be a server request.
+            myClan = desiredClanName;
+            myClanRank = Math.floor(Math.random() * 50) + 1; // Random rank
+            myClanMembers = Math.floor(Math.random() * 100) + 10; // Random members count
+            myClanTotalProgress = gptc + Math.floor(Math.random() * 1_000_000); // Clan progress = your progress + random
+            showToast(`Вы присоединились к клану "${myClan}"!`, 'success');
+            
+            // If you want to allow changing nickname upon joining a clan
+            if (playerNickname === 'Аноним') {
+                playerNickname = `Игрок_${Math.floor(Math.random() * 1000)}`;
+                showToast(`Ваш ник теперь ${playerNickname}.`, 'info');
+            }
+
+            updateDisplay();
+            saveGame();
+            closeModal('clanModal'); // Close modal after action
+        }
+
+
+        // --- Initial Load ---
+        function initGame() {
+            loadGame(); // Load saved data first
+
+            if (!introShown) {
+                introModal.style.display = 'flex';
+                gameContainer.style.display = 'none';
+                return;
+            }
+
+            gameContainer.style.display = 'block';
+
+            // Initialize missions: check saved or create new ones
+            const initialMissionsState = missions; // `missions` is already loaded from localStorage
+            const newMissions = {};
+            ALL_MISSIONS.forEach(missionData => {
+                // If mission not in saved state OR if it's a new mission type, add it
+                if (!initialMissionsState[missionData.id]) {
+                    newMissions[missionData.id] = { ...missionData, current: 0, completed: false };
+                } else {
+                    // Use saved state, but update target and reward from ALL_MISSIONS
+                    newMissions[missionData.id] = { 
+                        ...initialMissionsState[missionData.id], 
+                        target: missionData.target, 
+                        reward: missionData.reward 
+                    };
+                }
+            });
+            missions = newMissions; // Assign the merged missions back
+
+            calculateStats();
+            applyActiveSkin();
+            updateDisplay();
+            setupNavigation();
+            startAutoClicker();
+            startCardsRefreshTimer();
+            startBoostsTimer();
+            renderUpgrades();
+            renderComputerParts();
+            renderMissions();
+            renderCards();
+            renderSkinsShop();
+            renderBoostsShop();
+            renderActiveBoosts();
+
+            // Periodic check for missions depending on global values
+            setInterval(() => {
+                updateMissionProgress('gptc_1000', gptc);
+                updateMissionProgress('reach_gptc_5000', gptc);
+                updateMissionProgress('progress_500', worldProgress);
+            }, 5000);
+        }
+
+        function startGameAfterIntro() {
+            introShown = true;
+            localStorage.setItem('introShown', 'true');
+            closeModal('introModal');
+            initGame(); // Run full game initialization after intro
+        }
+
+        // Initialize game on load
+        document.addEventListener('DOMContentLoaded', initGame);
+
+    </script>
+</body>
+</html>
